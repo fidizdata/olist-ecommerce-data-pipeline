@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:17
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        # PostgreSQL uses system tzdata on this Debian image.
+        cd /usr/share/zoneinfo/America
+        test -r Argentina/Buenos_Aires
+        if [ ! -r Buenos_Aires ]; then
+          ln -sfn Argentina/Buenos_Aires Buenos_Aires
+        fi
+        exec docker-entrypoint.sh "$$@"
+      - --
+    command: ["postgres", "-c", "timezone=UTC"]
+    environment:
+      TZ: UTC
+      POSTGRES_DB: "${POSTGRES_DB:-olist}"
+      POSTGRES_USER: "${POSTGRES_USER:-olist}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:
