@@ -4,3 +4,4 @@
 __pycache__/
 /data/raw/*
 !/data/raw/README.md
+docs/prompt_EDA_reproducible.md
